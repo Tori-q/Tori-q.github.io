@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starter Page</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="starter">
+
+  <div class="scene">
+    <img src="assets/girl-in-bed.png" class="girl" />
+    <div class="notif hidden" id="notif">📱 New Message</div>
+  </div>
+
+  <script>
+    // Show notification after 2 seconds
+    setTimeout(() => {
+      document.getElementById("notif").classList.remove("hidden");
+    }, 2000);
+
+    // Click notification → go to texting screen
+    document.getElementById("notif").addEventListener("click", () => {
+      window.location.href = "assignment.html";
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lofi Cyber-Safety Simulation</title>
+  <style>
+    :root { 
+      --w: 960px; --h: 540px; 
+      --ios-blue: #007aff; --ios-grey: #e9e9eb; 
+      --tip-yellow: #fff3cd; --tip-border: #856404;
+    }
+
+    body { 
+      margin: 0; background: #1a1a1a; 
+      display: flex; justify-content: center; align-items: center; 
+      height: 100vh; font-family: -apple-system, sans-serif; 
+      overflow: hidden;
+    }
+
+    #game-container { 
+  
+      width: var(--w); height: var(--h); 
+      position: relative; overflow: hidden; 
+      background: #000; border-radius: 12px;
+      
+    }
+
+    .background-video {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      z-index: 1;
+    }
+
+    .scene { 
+      position: absolute; width: 100%; height: 100%; 
+      display: none; justify-content: center; align-items: center; 
+      z-index: 2;
+    }
+    .scene.active { display: flex; }
+
+    /* Scene 1: NOTIFICATION */
+    .phone-notification { 
+      width: 300px; padding: 15px; border-radius: 18px; 
+      background: rgba(255, 255, 255, 0.95); color: #000; 
+      cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0; transform: translateY(-50px); 
+      transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 10;
+    }
+
+    /* Scene 2: CHAT PHONE */
+    .phone-ui {
+      width: 300px; height: 500px; background: #fff;
+      border-radius: 35px; border: 8px solid #222;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .stage { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; }
+    
+    .bubble { margin-bottom: 10px; display: flex; }
+    .bubble.me { justify-content: flex-end; }
+    .bubble .text { padding: 8px 12px; border-radius: 15px; background: var(--ios-grey); font-size: 13px; max-width: 80%; }
+    .bubble.me .text { background: var(--ios-blue); color: #fff; }
+
+    /* YELLOW FEEDBACK COLUMN */
+    .bubble.system { justify-content: center; margin: 15px 0; }
+    .bubble.system .text { 
+      background: var(--tip-yellow); border-left: 4px solid var(--tip-border); 
+      color: var(--tip-border); border-radius: 4px; font-size: 11px; 
+      padding: 10px; max-width: 90%; 
+    }
+
+    .choices { padding: 10px; display: flex; flex-wrap: wrap; gap: 5px; background: #fff; border-top: 1px solid #eee; }
+    .choice-btn { flex: 1 1 45%; padding: 8px; font-size: 10px; border-radius: 8px; border: 1px solid #ddd; background: #f2f2f7; color: var(--ios-blue); cursor: pointer; }
+
+    /* Scene 3: FLASHCARDS */
+    .lofi-overlay { 
+      width: 100%; height: 100%; background: rgba(0,0,0,0.7); 
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; 
+    }
+    .card-container { width: 380px; height: 240px; margin: 20px 0; perspective: 1000px; }
+    .flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: 0.6s; cursor: pointer; }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    
+    .card-front, .card-back { 
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
+      border-radius: 12px; padding: 30px; display: flex; flex-direction: column; 
+      align-items: center; justify-content: center; text-align: center; box-sizing: border-box;
+    }
+    
+    .card-front { background: #fffef0; border: 2px solid #eee8d5; color: #333; box-shadow: 5px 5px 0px rgba(0,0,0,0.2); }
+    .card-front span { font-size: 12px; color: #8e8e93; margin-bottom: 10px; text-transform: uppercase; }
+    .card-front h3 { margin: 0; font-size: 26px; font-weight: 800; }
+    .card-front small { font-size: 10px; color: #aaa; margin-top: 15px; }
+
+    .card-back { background: #eee8d5; transform: rotateY(180deg); font-size: 14px; line-height: 1.6; color: #444; }
+
+    .progress-dots { display: flex; gap: 8px; margin-bottom: 15px; }
+    .dot { width: 8px; height: 8px; background: #555; border-radius: 50%; }
+    .dot.active { background: #fff; }
+
+    .lofi-btn { padding: 10px 25px; border-radius: 20px; border: none; background: #fff; color: #333; font-weight: bold; cursor: pointer; }
+
+    /* Typing Anim */
+    .typing-bubble { background: #eee; padding: 8px; border-radius: 15px; width: 40px; margin-bottom: 10px; display: flex; gap: 3px; justify-content: center; }
+    .typing-dot { width: 4px; height: 4px; background: #999; border-radius: 50%; animation: bounce 1s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  </style>
+</head>
+<body>
+  <audio id="deepfakeVoice" src="corpse.mp3" preload="auto"></audio>
+
+  <audio id="notifSound" src="notif sound.mp3" preload="auto"></audio>
+
+  <div id="game-container">
+    <audio id="bgMusic" src="lofi track.mp3" loop preload="auto"></audio>
+
+<button id="musicToggle" class="lofi-btn" style="position: absolute; top: 10px; right: 10px; z-index: 100; padding: 5px 12px; font-size: 12px;">
+  🎵 Music: Off
+</button>
+    <video autoplay muted loop playsinline class="background-video">
+      <source src="video-Picwand.mp4" type="video/mp4">
+    </video>
+
+    <div id="starterScene" class="scene active">
+      <button id="startBtn" class="lofi-btn">Begin Session</button>
+      <div id="phoneNotif" class="phone-notification" style="position: absolute; top: 60px;">
+        <div style="font-size: 10px; color: #666; font-weight: bold;">💬 MESSAGES now</div>
+        <strong>Unknown</strong>
+        <p style="margin: 5px 0 0; font-size: 13px;">Hey, remember me from last term?</p>
+      </div>
+    </div>
+
+    <div id="app-container" class="scene">
+      <div class="phone-ui">
+        <header style="padding: 12px; text-align: center; border-bottom: 1px solid #eee; background: #fdfdfd;">
+          <strong>Unknown</strong>
+        </header>
+        <main class="stage" id="stage">
+          <div id="bubble-area"></div>
+          <div id="choices" class="choices"></div>
+        </main>
+      </div>
+    </div>
+
+    <div id="glossaryScene" class="scene">
+      <div class="lofi-overlay">
+        <h2 style="margin-top: 0;">Identify the Harms</h2>
+        <div class="progress-dots" id="progressDots"></div>
+        <div id="cardContainer" class="card-container"></div>
+        <div style="margin-top: 10px;">
+          <button id="nextCardBtn" class="lofi-btn" style="display: none;" onclick="showNextCard()">Next Lesson</button>
+          <button id="finishBtn" class="lofi-btn" style="display: none;" onclick="startQuiz()">Take Final Quiz</button>
+        </div>
+      </div>
+    </div>
+
+<div id="quizScene" class="scene">
+  <div class="lofi-overlay">
+    <div style="width: 300px; height: 8px; background: #333; border-radius: 4px; margin-bottom: 20px;">
+      <div id="quizProgress" style="width: 0%; height: 100%; background: var(--ios-blue); border-radius: 4px; transition: 0.4s;"></div>
+    </div>
+    
+    <h2 id="quizQuestion" style="margin-bottom: 20px; text-align: center; padding: 0 20px;"></h2>
+    <div id="quizOptions" style="display: flex; flex-direction: column; gap: 10px; width: 300px;"></div>
+    <div id="quizFeedback" style="margin-top: 20px; font-weight: bold; min-height: 24px;"></div>
+  </div>
+</div>
+      <div class="lofi-overlay">
+        <h2 id="quizQuestion" style="margin-bottom: 20px; text-align: center; padding: 0 20px;"></h2>
+        <div id="quizOptions" style="display: flex; flex-direction: column; gap: 10px; width: 300px;"></div>
+        <div id="quizFeedback" style="margin-top: 20px; font-weight: bold; min-height: 24px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function showScene(id) {
+      document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if(target) target.classList.add('active');
+    }
+
+    document.getElementById("startBtn").onclick = function() {
+      this.style.display = 'none';
+ if (bgMusic) {
+    bgMusic.play().then(() => {
+      isMusicPlaying = true;
+      if (musicToggle) musicToggle.textContent = "🎵 Music: On";
+    }).catch(e => console.log("Audio blocked until interaction"));
+  }
+
+  // Your existing notification logic
+  const sound = document.getElementById("notifSound");
+  if (sound) sound.play().catch(e => {});
+  
+  const notif = document.getElementById("phoneNotif");
+  notif.style.opacity = "1";
+  notif.style.transform = "translateY(0)";
+};
+    document.getElementById("phoneNotif").onclick = function() {
+      showScene("app-container");
+      if (typeof renderNode === "function") renderNode('start');
+    };
+  </script>
+</body>
+</html>
