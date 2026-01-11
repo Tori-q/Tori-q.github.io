@@ -2,204 +2,135 @@
   --w: 960px; --h: 540px; 
   --ios-blue: #007aff; --ios-grey: #e9e9eb; 
   --lofi-green: #859900;
+  --tip-yellow: #fff3cd; 
+  --tip-border: #856404;
 }
 
+/* 1. BASE LAYOUT */
 body { 
-  margin: 0; background: #1a1a1a; 
-  display: flex; justify-content: center; align-items: center; 
-  height: 100vh; font-family: -apple-system, sans-serif; 
+  margin: 0; 
+  background: #1a1a1a; 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  height: 100vh; 
+  font-family: -apple-system, sans-serif; 
+  overflow: hidden;
 }
 
 #game-container { 
-  width: var(--w); height: var(--h); 
-  position: relative; overflow: hidden; 
-  background: #000; border-radius: 12px;
+  width: var(--w); 
+  height: var(--h); 
+  position: relative; 
+  overflow: hidden; 
+  background: #000; /* Fallback if video fails */
 }
 
+/* 2. VIDEO LAYER (Always at the bottom) */
+.background-video { 
+  position: absolute; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%; 
+  object-fit: cover; 
+  z-index: 0; /* Base layer */
+}
+
+/* 3. SCENE LAYER (Transparent to let video show) */
 .scene { 
-  position: absolute; width: 100%; height: 100%; 
-  display: none; justify-content: center; align-items: center; 
-  background: url('start.gif') center/cover no-repeat; /* Fallback for all scenes */
+  position: absolute; 
+  width: 100%; 
+  height: 100%; 
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 10; /* Above video */
+  background: transparent; 
 }
-
 .scene.active { display: flex; }
 
-/* Backgrounds */
-.bg-media { width: 100%; height: 100%; object-fit: cover; }
+/* 4. THE GLITCH (Applied to Video via JS) */
+@keyframes ultimate-glitch {
+  0% { transform: translate(0); filter: none; }
+  10% { transform: translate(-15px, 10px); filter: hue-rotate(90deg) brightness(2); }
+  20% { transform: translate(15px, -5px); filter: invert(1); }
+  30% { transform: translate(-5px, 15px); filter: contrast(3); }
+  100% { transform: translate(0); filter: none; }
+}
 
-/* Phone Sizing */
+.trigger-glitch {
+  animation: ultimate-glitch 0.12s linear infinite !important;
+}
+
+/* 5. PHONE UI STYLING */
 .phone-frame {
-  width: 280px; height: 500px;
-  border: 10px solid #222; border-radius: 40px;
-  background: #fff; overflow: hidden;
+  width: 280px; 
+  height: 500px;
+  border: 10px solid #222; 
+  border-radius: 40px;
+  background: #fff; /* Solid phone inside transparent scene */
+  overflow: hidden;
   box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.phone-content { width: 100%; height: 100%; background-size: cover; background-position: center; }
+/* Chat Header & Meter */
+.chat-header { padding: 12px; border-bottom: 1px solid #eee; background: #fdfdfd; text-align: center; }
+.trust-container { width: 80px; height: 6px; background: #eee; border-radius: 3px; margin: 5px auto; overflow: hidden; }
+.trust-bar { height: 100%; background: #4cd964; transition: 0.5s; }
 
-/* Starter Button */
-.start-btn { 
-  position: absolute; bottom: 40px; padding: 12px 35px; 
-  border-radius: 25px; border: none; background: #fff; 
-  font-weight: bold; cursor: pointer; 
-}
-
-/* Chat UI */
-.chat-interface { display: flex; flex-direction: column; height: 100%; }
-.chat-header { padding: 10px; background: #fefefe; border-bottom: 1px solid #ddd; text-align: center; }
-.contact-avatar { width: 30px; height: 30px; background: #8e8e93; border-radius: 50%; color: #fff; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 12px; }
-.trust-container { width: 80px; height: 4px; background: #eee; margin: 5px auto; border-radius: 5px; overflow: hidden; }
-.trust-bar { height: 100%; background: #34c759; width: 60%; transition: 0.5s; }
-
-.chat-stage { flex: 1; overflow-y: auto; padding: 10px; background: #fff; }
-.bubble { margin-bottom: 8px; display: flex; font-size: 13px; }
+/* Chat Bubbles */
+.chat-stage { flex: 1; overflow-y: auto; padding: 15px; background: #fff; display: flex; flex-direction: column; }
+.bubble { margin-bottom: 10px; display: flex; }
 .bubble.me { justify-content: flex-end; }
-.bubble .text { padding: 8px 12px; border-radius: 15px; max-width: 80%; background: var(--ios-grey); }
+.bubble .text { padding: 8px 12px; border-radius: 15px; background: var(--ios-grey); font-size: 13px; max-width: 80%; }
 .bubble.me .text { background: var(--ios-blue); color: #fff; }
 
-.choices { padding: 10px; background: #fff; border-top: 1px solid #eee; display: flex; flex-wrap: wrap; gap: 5px; }
-.choice-btn { flex: 1 1 45%; padding: 8px; font-size: 11px; border-radius: 8px; border: 1px solid #ddd; background: #f9f9f9; color: var(--ios-blue); cursor: pointer; }
+/* Update this in your <style> section */
+.bubble.system { 
+  justify-content: flex-start; /* Aligns the container to the left */
+  margin: 10px 0; 
+  width: 100%; /* Ensures it spans the width to allow alignment */
+}
 
-/* Glossary */
+.bubble.system .text { 
+  background: var(--tip-yellow); 
+  border-left: 4px solid var(--tip-border); 
+  color: var(--tip-border); 
+  border-radius: 4px; 
+  font-size: 11px; 
+  padding: 10px; 
+  max-width: 90%; 
+  text-align: left; /* Ensures text inside is left-aligned */
+  margin-left: 0; /* Forces it against the left edge */
+}
+/* Choices Area */
+.choices { padding: 10px; background: #fff; border-top: 1px solid #eee; display: flex; flex-wrap: wrap; gap: 5px; }
+.choice-btn { flex: 1 1 45%; padding: 8px; font-size: 11px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; }
+
+/* 6. GLOSSARY/QUIZ OVERLAYS */
 .lofi-overlay { 
   width: 100%; height: 100%; 
-  background: rgba(0,0,0,0.7); 
-  display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; 
-}
-.card-container { width: 300px; height: 200px; margin: 20px 0; perspective: 1000px; }
-/* FLASHCARD STYLES - Lofi Index Card Look */
-.lofi-overlay { 
-  width: 100%; height: 100%; background: rgba(0,0,0,0.75); 
+  background: rgba(0,0,0,0.8); /* Darken video for text readability */
   display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; 
 }
 
-.card-container { 
-  width: 380px; height: 240px; /* Slightly larger for readability */
-  margin: 20px 0; perspective: 1000px; 
-}
-
-.flashcard { 
-  width: 100%; height: 100%; position: relative; 
-  transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
-  cursor: pointer; 
-}
-
+/* Flashcards */
+.card-container { width: 340px; height: 220px; perspective: 1000px; margin: 20px 0; }
+.flashcard { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: 0.6s; cursor: pointer; }
 .flashcard.flipped { transform: rotateY(180deg); }
-
 .card-front, .card-back { 
   position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
-  border-radius: 4px; /* Sharper corners for a "paper" look */
-  padding: 30px; display: flex; flex-direction: column; 
-  align-items: center; justify-content: center; text-align: center; 
-  box-shadow: 5px 5px 0px rgba(0,0,0,0.2); /* Retro hard shadow */
+  border-radius: 12px; padding: 20px; display: flex; flex-direction: column; 
+  justify-content: center; align-items: center; text-align: center;
 }
+.card-front { background: #fffef0; color: #333; }
+.card-back { background: #eee8d5; color: #444; transform: rotateY(180deg); }
 
-/* --- FLASHCARD SCENE ALIGNMENT FIX --- */
-.card-front, .card-back { 
-  position: absolute; width: 100%; height: 100%; 
-  backface-visibility: hidden; border-radius: 12px; 
-  padding: 30px; 
-  display: flex; 
-  flex-direction: column; /* Force vertical stacking */
-  align-items: center; 
-  justify-content: center; 
-  text-align: center; 
-  box-sizing: border-box; /* Ensures padding doesn't push text out */
-}
-
-.card-front { 
-  background: #fdf6e3; border: 2px solid #eee8d5; 
-  color: #333;
-}
-
-/* Specific styling for the generated HTML tags */
-.card-front span { 
-  font-size: 13px; color: #8e8e93; 
-  margin-bottom: 10px; /* Space between Term 1 and Title */
-  font-weight: normal; 
-}
-
-.card-front h3 { 
-  margin: 0; font-size: 26px; font-weight: 800; 
-  line-height: 1.2;
-}
-
-.card-front small { 
-  font-size: 11px; color: #aaa; 
-  margin-top: 20px; /* Space between Title and Click hint */
-  font-weight: normal; 
-}
-
-.card-back { 
-  background: #eee8d5; transform: rotateY(180deg); 
-  font-size: 15px; line-height: 1.6; color: #444; 
-}
-
-.card-back p { margin: 0; }
-/* Typing */
-.typing-bubble { background: #eee; padding: 8px; border-radius: 15px; width: 40px; margin-bottom: 10px; display: flex; gap: 3px; justify-content: center; }
+/* Buttons & Typing */
+.lofi-btn { padding: 10px 20px; border-radius: 20px; border: none; background: #fff; cursor: pointer; font-weight: bold; }
+.typing-bubble { background: #eee; padding: 8px; border-radius: 15px; width: 40px; display: flex; gap: 3px; justify-content: center; }
 .typing-dot { width: 4px; height: 4px; background: #999; border-radius: 50%; animation: bounce 1s infinite; }
 @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-10px); }
-  75% { transform: translateX(10px); }
-}
-.shake { animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both; }
-#musicToggle {
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(5px);
-  transition: all 0.3s ease;
-}
-
-#musicToggle:hover {
-  background: rgba(255, 255, 255, 0.4);
-}
-.voice-note-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.voice-note-container:hover {
-  background: rgba(0,0,0,0.1) !important;
-}
-
-/* Ensure the text inside bubbles doesn't look cramped */
-.bubble .text p {
-  line-height: 1.4;
-}
-
-.play-btn-circle {
-  width: 28px;
-  height: 28px;
-  background: var(--ios-blue);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.voice-bars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 20px;
-}
-
-.voice-bar {
-  width: 2px;
-  background: #aeb1b5;
-  border-radius: 1px;
-}
-/* Vary heights for waveform look */
-.voice-bar:nth-child(odd) { height: 10px; }
-.voice-bar:nth-child(even) { height: 16px; }
